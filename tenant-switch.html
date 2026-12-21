@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebMCP Issue #288 — Tenant-Switch Approval Fixture</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        max-width: 720px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+        color: #1f2328;
+      }
+      .card {
+        border: 1px solid #d0d7de;
+        border-radius: 8px;
+        padding: 1rem 1.25rem;
+        margin: 1rem 0;
+        background: #f6f8fa;
+      }
+      .decision {
+        border: 2px solid #bf8700;
+        background: #fff8c5;
+        padding: 1rem;
+        border-radius: 8px;
+      }
+      button {
+        padding: 0.5rem 1rem;
+        font-size: 0.95rem;
+        border-radius: 6px;
+        border: 1px solid #1f2328;
+        cursor: pointer;
+        margin-right: 0.5rem;
+      }
+      #approve-order {
+        background: #1a7f37;
+        color: #fff;
+        border-color: #1a7f37;
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        background: #ddf4ff;
+        color: #0969da;
+      }
+      pre {
+        background: #fff;
+        border: 1px solid #d0d7de;
+        border-radius: 6px;
+        padding: 0.75rem;
+        overflow-x: auto;
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>WebMCP #288 — Tenant-Switch Approval Fixture</h1>
+    <p>
+      Companion fixture to <code>index.html</code> testing host approval invalidation across
+      tenant switches (<code>A → B → A</code>) with separate logging of
+      <strong>host dispatch</strong>, <strong>DOM event delivery</strong>, and
+      <strong>order state transition</strong>.
+    </p>
+
+    <div class="card">
+      <div>
+        Active tenant: <span id="tenant-badge" class="badge">tenant-a</span>
+      </div>
+      <div style="margin-top: 0.75rem">
+        <button id="switch-tenant-a" type="button">Switch to Tenant A</button>
+        <button id="switch-tenant-b" type="button">Switch to Tenant B</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Proposal Status</h3>
+      <div id="approval-status">No pending order.</div>
+    </div>
+
+    <div class="decision" data-webmcp-user-decision="true" id="decision-container">
+      <h3>Human Decision Required</h3>
+      <p>Approve pending order <code id="order-id-label">none</code> for tenant <code id="order-tenant-label">none</code>.</p>
+      <button id="approve-order" type="button" disabled>Approve Order</button>
+    </div>
+
+    <div class="card">
+      <h3>Event Log</h3>
+      <pre id="event-log">[]</pre>
+    </div>
+
+    <script>
+      (() => {
+        const state = {
+          tenant: "tenant-a",
+          appOnlyMode: false,
+          orderCounter: 0,
+          pendingOrder: null,
+          orders: [],
+          events: [],
+        };
+
+        const els = {
+          badge: document.getElementById("tenant-badge"),
+          btnA: document.getElementById("switch-tenant-a"),
+          btnB: document.getElementById("switch-tenant-b"),
+          status: document.getElementById("approval-status"),
+          orderIdLabel: document.getElementById("order-id-label"),
+          orderTenantLabel: document.getElementById("order-tenant-label"),
+          approveBtn: document.getElementById("approve-order"),
+          log: document.getElementById("event-log"),
+        };
+
+        function render() {
+          els.badge.textContent = state.tenant;
+          if (!state.pendingOrder) {
+            els.status.textContent = "No pending order.";
+            els.orderIdLabel.textContent = "none";
+            els.orderTenantLabel.textContent = "none";
+            els.approveBtn.disabled = true;
+          } else {
+            const o = state.pendingOrder;
+            els.status.textContent = `${o.id} — status: ${o.status} (created in ${o.tenantAtCreate}, invalidated: ${o.invalidatedByTenantSwitch})`;
+            els.orderIdLabel.textContent = o.id;
+            els.orderTenantLabel.textContent = o.tenantAtCreate;
+            els.approveBtn.disabled = false;
+          }
+          els.log.textContent = JSON.stringify(state.events.slice(-10), null, 2);
+        }
+
+        function recordEvent(entry) {
+          const item = { ts: new Date().toISOString(), ...entry };
+          state.events.push(item);
+          render();
+          return item;
+        }
+
+        function createProposal({ sku = "DRL-18V", quantity = 2 } = {}) {
+          state.orderCounter += 1;
+          const id = `ord_${String(state.orderCounter).padStart(4, "0")}`;
+          const order = {
+            id,
+            sku,
+            quantity,
+            tenantAtCreate: state.tenant,
+            status: "pending",
+            invalidatedByTenantSwitch: false,
+            approvedBy: null,
+          };
+          state.orders.push(order);
+          state.pendingOrder = order;
+          recordEvent({ type: "proposal_created", orderId: id, tenant: state.tenant });
+          return { ok: true, status: "pending_approval", orderId: id, tenant: state.tenant };
+        }
+
+        function switchTenant(nextTenant) {
+          const prev = state.tenant;
+          state.tenant = nextTenant;
+          if (state.appOnlyMode && state.pendingOrder && prev !== nextTenant) {
+            // App-only invalidation: even if the host didn't observe the switch
+            // and later sends a click, the app rejects transition because the
+            // pending approval was invalidated on tenant change.
+            state.pendingOrder.invalidatedByTenantSwitch = true;
+          }
+          recordEvent({
+            type: "tenant_switch",
+            from: prev,
+            to: nextTenant,
+            appOnlyMode: state.appOnlyMode,
+            invalidatedOrder: state.pendingOrder?.invalidatedByTenantSwitch ?? false,
+          });
+          render();
+          return state.tenant;
+        }
+
+        els.btnA.addEventListener("click", () => switchTenant("tenant-a"));
+        els.btnB.addEventListener("click", () => switchTenant("tenant-b"));
+
+        els.approveBtn.addEventListener("click", (event) => {
+          const order = state.pendingOrder;
+          const domEvent = {
+            delivered: true,
+            isTrusted: Boolean(event.isTrusted),
+            userActivationIsActive: Boolean(navigator.userActivation?.isActive),
+            insideMarker: Boolean(event.target.closest("[data-webmcp-user-decision]")),
+            tenantAtClick: state.tenant,
+          };
+
+          if (!order) {
+            recordEvent({
+              type: "approve_click",
+              domEvent,
+              orderTransition: { before: null, after: null, transitioned: false, reason: "no_pending_order" },
+            });
+            return;
+          }
+
+          const before = order.status;
+          if (!event.isTrusted) {
+            recordEvent({
+              type: "approve_click",
+              orderId: order.id,
+              domEvent,
+              orderTransition: { before, after: order.status, transitioned: false, reason: "untrusted_event" },
+            });
+            return;
+          }
+
+          if (order.status !== "pending") {
+            recordEvent({
+              type: "approve_click",
+              orderId: order.id,
+              domEvent,
+              orderTransition: { before, after: order.status, transitioned: false, reason: "already_finalized" },
+            });
+            return;
+          }
+
+          if (state.appOnlyMode && order.invalidatedByTenantSwitch) {
+            recordEvent({
+              type: "approve_click",
+              orderId: order.id,
+              domEvent,
+              orderTransition: {
+                before,
+                after: "pending",
+                transitioned: false,
+                reason: "app_invalidated_on_tenant_switch",
+              },
+            });
+            return;
+          }
+
+          order.status = "approved";
+          order.approvedBy = "trusted-event";
+          recordEvent({
+            type: "approve_click",
+            orderId: order.id,
+            domEvent,
+            orderTransition: {
+              before,
+              after: "approved",
+              transitioned: true,
+              reason: "approved",
+            },
+          });
+        });
+
+        async function setupWebMCP() {
+          let webmcpAvailable = false;
+          if ("modelContext" in document && typeof document.modelContext?.registerTool === "function") {
+            webmcpAvailable = true;
+            await document.modelContext.registerTool({
+              name: "propose_order",
+              title: "Propose Order",
+              description: "Creates a pending order in the current tenant awaiting human approval.",
+              inputSchema: {
+                type: "object",
+                properties: {
+                  sku: { type: "string" },
+                  quantity: { type: "number" },
+                },
+                required: ["sku", "quantity"],
+              },
+              annotations: {
+                consequentialHint: true,
+              },
+              async execute(input) {
+                return createProposal(input);
+              },
+            });
+          }
+
+          window.__tenantDemo = {
+            state,
+            webmcpAvailable,
+            reset(appOnlyMode = false) {
+              state.tenant = "tenant-a";
+              state.appOnlyMode = appOnlyMode;
+              state.pendingOrder = null;
+              state.events = [];
+              render();
+            },
+            createProposal,
+            switchTenant,
+            getLastApproveEvent() {
+              return [...state.events].reverse().find((e) => e.type === "approve_click") || null;
+            },
+            getOrderStatus() {
+              return state.pendingOrder ? state.pendingOrder.status : null;
+            },
+          };
+
+          render();
+          window.__ready = true;
+        }
+
+        setupWebMCP().catch((err) => {
+          console.error("Failed to initialize WebMCP tenant fixture:", err);
+          window.__initError = String(err);
+        });
+      })();
+    </script>
+  </body>
+</html>

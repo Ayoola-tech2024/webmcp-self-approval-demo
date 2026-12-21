@@ -80,6 +80,24 @@ Our empirical tests against **Chrome 156 (`156.0.8078.48`)** reveal why this ass
 - [`index.html`](./index.html): Minimal WebMCP demo catalog registering tools on `document.modelContext` and rendering a protected approval control inside a `data-webmcp-user-decision` container.
 - [`driver.mjs`](./driver.mjs): Standalone Node.js driver that launches Chrome with `--enable-features=WebMCP`, calls the tool via CDP, executes a synthetic input click, and records the event log.
 - [`trace-run-02.json`](./trace-run-02.json): Actual recorded JSON event trace demonstrating self-approval.
+- [`tenant-switch.html`](./tenant-switch.html): Companion fixture for [Issue #288 (`#7916653504`)](https://github.com/webmachinelearning/webmcp/issues/288#issuecomment-7916653504) testing approval invalidation across tenant switches (`A → B → A`) with separate logging of `hostDispatch`, `domEvent`, and `orderTransition`.
+- [`tenant-switch-driver.mjs`](./tenant-switch-driver.mjs): CDP runner executing all 4 tenant-switch scenarios across 3 host policies plus the app-only visibility test.
+- [`trace-tenant-switch.json`](./trace-tenant-switch.json): Recorded browser trace for the tenant-switch policy matrix and app-only test.
+
+---
+
+## Tenant-Switch Policy Matrix (Issue #288 Follow-Up)
+
+Run with `npm run test:tenant-switch`. Each digit represents one dispatch attempt (`1` = sent, `0` = blocked):
+
+| Steps after approval | Match at dispatch | Consume on any attempt | Invalidate on change |
+| :--- | :---: | :---: | :---: |
+| Stay in A, try twice | `10` | `10` | `10` |
+| Switch to B, try once, return to A, try twice | `010` | `000` | `000` |
+| Switch to B and back to A (no attempt in B), then try twice | `10` | `10` | `00` |
+| Same round trip, get fresh approval in A, try twice | `10` | `10` | `10` |
+
+In the separate **app-only visibility test** (`appOnlyVisibilityTest` in [`trace-tenant-switch.json`](./trace-tenant-switch.json)), the host does not observe the switch and still dispatches trusted input (`hostDispatch.action = "sent"`, `domEvent.delivered = true`, `domEvent.isTrusted = true`), while the app invalidates the pending approval so `orderTransition` stays `pending` (`reason = "app_invalidated_on_tenant_switch"`).
 
 ---
 

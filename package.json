@@ -5,7 +5,8 @@
   "main": "driver.mjs",
   "type": "module",
   "scripts": {
-    "test": "node driver.mjs"
+    "test": "node driver.mjs",
+    "test:tenant-switch": "node tenant-switch-driver.mjs"
   },
   "keywords": [
     "webmcp",

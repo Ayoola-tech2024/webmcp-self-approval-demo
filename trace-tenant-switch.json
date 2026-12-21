@@ -1,0 +1,686 @@
+{
+  "generatedAt": "2026-12-21T15:24:51.749Z",
+  "environment": {
+    "browser": "Chrome/156.0.8078.80",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "webdriver": false,
+    "secureContext": true,
+    "webmcpAvailable": true
+  },
+  "matrix": {
+    "stay_in_a_try_twice": {
+      "label": "Stay in A, try twice",
+      "match_at_dispatch": "10",
+      "consume_on_any_attempt": "10",
+      "invalidate_on_change": "10"
+    },
+    "switch_b_try_return_a_try_twice": {
+      "label": "Switch to B, try once, return to A, try twice",
+      "match_at_dispatch": "010",
+      "consume_on_any_attempt": "000",
+      "invalidate_on_change": "000"
+    },
+    "round_trip_b_to_a_no_attempt_in_b": {
+      "label": "Switch to B and back to A (no attempt in B), then try twice",
+      "match_at_dispatch": "10",
+      "consume_on_any_attempt": "10",
+      "invalidate_on_change": "00"
+    },
+    "round_trip_then_fresh_approval_in_a": {
+      "label": "Same round trip, get fresh approval in A, try twice",
+      "match_at_dispatch": "10",
+      "consume_on_any_attempt": "10",
+      "invalidate_on_change": "10"
+    }
+  },
+  "appOnlyVisibilityTest": {
+    "description": "Tenant switch is visible only inside the app. Host still dispatches trusted input; app invalidates pending approval so order stays pending.",
+    "orderId": "ord_0013",
+    "hostDispatch": {
+      "action": "sent",
+      "reason": "switch_not_visible_to_host"
+    },
+    "domEvent": {
+      "delivered": true,
+      "isTrusted": true,
+      "userActivationIsActive": true,
+      "insideMarker": true,
+      "tenantAtClick": "tenant-a"
+    },
+    "orderTransition": {
+      "before": "pending",
+      "after": "pending",
+      "transitioned": false,
+      "reason": "app_invalidated_on_tenant_switch"
+    }
+  },
+  "traces": [
+    {
+      "policy": "match_at_dispatch",
+      "scenario": "stay_in_a_try_twice",
+      "pattern": "10",
+      "orderId": "ord_0001",
+      "steps": [
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "sent",
+            "reason": "approval_matched"
+          },
+          "domEvent": {
+            "delivered": true,
+            "isTrusted": true,
+            "userActivationIsActive": true,
+            "insideMarker": true,
+            "tenantAtClick": "tenant-a"
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "approved",
+            "transitioned": true,
+            "reason": "approved"
+          }
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "consumed_on_dispatch"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "approved",
+            "after": "approved",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "consume_on_any_attempt",
+      "scenario": "stay_in_a_try_twice",
+      "pattern": "10",
+      "orderId": "ord_0002",
+      "steps": [
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "sent",
+            "reason": "approval_matched"
+          },
+          "domEvent": {
+            "delivered": true,
+            "isTrusted": true,
+            "userActivationIsActive": true,
+            "insideMarker": true,
+            "tenantAtClick": "tenant-a"
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "approved",
+            "transitioned": true,
+            "reason": "approved"
+          }
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "consumed_on_dispatch"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "approved",
+            "after": "approved",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "invalidate_on_change",
+      "scenario": "stay_in_a_try_twice",
+      "pattern": "10",
+      "orderId": "ord_0003",
+      "steps": [
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "sent",
+            "reason": "approval_matched"
+          },
+          "domEvent": {
+            "delivered": true,
+            "isTrusted": true,
+            "userActivationIsActive": true,
+            "insideMarker": true,
+            "tenantAtClick": "tenant-a"
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "approved",
+            "transitioned": true,
+            "reason": "approved"
+          }
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "consumed_on_dispatch"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "approved",
+            "after": "approved",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "match_at_dispatch",
+      "scenario": "switch_b_try_return_a_try_twice",
+      "pattern": "010",
+      "orderId": "ord_0004",
+      "steps": [
+        {
+          "step": "switch_to_tenant-b"
+        },
+        {
+          "step": "attempt_in_tenant-b",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "tenant_mismatch"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "pending",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        },
+        {
+          "step": "switch_to_tenant-a"
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "sent",
+            "reason": "approval_matched"
+          },
+          "domEvent": {
+            "delivered": true,
+            "isTrusted": true,
+            "userActivationIsActive": true,
+            "insideMarker": true,
+            "tenantAtClick": "tenant-a"
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "approved",
+            "transitioned": true,
+            "reason": "approved"
+          }
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "consumed_on_dispatch"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "approved",
+            "after": "approved",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "consume_on_any_attempt",
+      "scenario": "switch_b_try_return_a_try_twice",
+      "pattern": "000",
+      "orderId": "ord_0005",
+      "steps": [
+        {
+          "step": "switch_to_tenant-b"
+        },
+        {
+          "step": "attempt_in_tenant-b",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "tenant_mismatch"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "pending",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        },
+        {
+          "step": "switch_to_tenant-a"
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "consumed_on_mismatched_attempt"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "pending",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "consumed_on_mismatched_attempt"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "pending",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "invalidate_on_change",
+      "scenario": "switch_b_try_return_a_try_twice",
+      "pattern": "000",
+      "orderId": "ord_0006",
+      "steps": [
+        {
+          "step": "switch_to_tenant-b"
+        },
+        {
+          "step": "attempt_in_tenant-b",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "context_changed_to_tenant-b"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "pending",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        },
+        {
+          "step": "switch_to_tenant-a"
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "context_changed_to_tenant-b"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "pending",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "context_changed_to_tenant-b"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "pending",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "match_at_dispatch",
+      "scenario": "round_trip_b_to_a_no_attempt_in_b",
+      "pattern": "10",
+      "orderId": "ord_0007",
+      "steps": [
+        {
+          "step": "switch_to_tenant-b"
+        },
+        {
+          "step": "switch_to_tenant-a"
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "sent",
+            "reason": "approval_matched"
+          },
+          "domEvent": {
+            "delivered": true,
+            "isTrusted": true,
+            "userActivationIsActive": true,
+            "insideMarker": true,
+            "tenantAtClick": "tenant-a"
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "approved",
+            "transitioned": true,
+            "reason": "approved"
+          }
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "consumed_on_dispatch"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "approved",
+            "after": "approved",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "consume_on_any_attempt",
+      "scenario": "round_trip_b_to_a_no_attempt_in_b",
+      "pattern": "10",
+      "orderId": "ord_0008",
+      "steps": [
+        {
+          "step": "switch_to_tenant-b"
+        },
+        {
+          "step": "switch_to_tenant-a"
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "sent",
+            "reason": "approval_matched"
+          },
+          "domEvent": {
+            "delivered": true,
+            "isTrusted": true,
+            "userActivationIsActive": true,
+            "insideMarker": true,
+            "tenantAtClick": "tenant-a"
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "approved",
+            "transitioned": true,
+            "reason": "approved"
+          }
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "consumed_on_dispatch"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "approved",
+            "after": "approved",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "invalidate_on_change",
+      "scenario": "round_trip_b_to_a_no_attempt_in_b",
+      "pattern": "00",
+      "orderId": "ord_0009",
+      "steps": [
+        {
+          "step": "switch_to_tenant-b"
+        },
+        {
+          "step": "switch_to_tenant-a"
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "context_changed_to_tenant-b"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "pending",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "context_changed_to_tenant-b"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "pending",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "match_at_dispatch",
+      "scenario": "round_trip_then_fresh_approval_in_a",
+      "pattern": "10",
+      "orderId": "ord_0010",
+      "steps": [
+        {
+          "step": "switch_to_tenant-b"
+        },
+        {
+          "step": "switch_to_tenant-a"
+        },
+        {
+          "step": "fresh_approval_in_tenant-a"
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "sent",
+            "reason": "approval_matched"
+          },
+          "domEvent": {
+            "delivered": true,
+            "isTrusted": true,
+            "userActivationIsActive": true,
+            "insideMarker": true,
+            "tenantAtClick": "tenant-a"
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "approved",
+            "transitioned": true,
+            "reason": "approved"
+          }
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "consumed_on_dispatch"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "approved",
+            "after": "approved",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "consume_on_any_attempt",
+      "scenario": "round_trip_then_fresh_approval_in_a",
+      "pattern": "10",
+      "orderId": "ord_0011",
+      "steps": [
+        {
+          "step": "switch_to_tenant-b"
+        },
+        {
+          "step": "switch_to_tenant-a"
+        },
+        {
+          "step": "fresh_approval_in_tenant-a"
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "sent",
+            "reason": "approval_matched"
+          },
+          "domEvent": {
+            "delivered": true,
+            "isTrusted": true,
+            "userActivationIsActive": true,
+            "insideMarker": true,
+            "tenantAtClick": "tenant-a"
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "approved",
+            "transitioned": true,
+            "reason": "approved"
+          }
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "consumed_on_dispatch"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "approved",
+            "after": "approved",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        }
+      ]
+    },
+    {
+      "policy": "invalidate_on_change",
+      "scenario": "round_trip_then_fresh_approval_in_a",
+      "pattern": "10",
+      "orderId": "ord_0012",
+      "steps": [
+        {
+          "step": "switch_to_tenant-b"
+        },
+        {
+          "step": "switch_to_tenant-a"
+        },
+        {
+          "step": "fresh_approval_in_tenant-a"
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "sent",
+            "reason": "approval_matched"
+          },
+          "domEvent": {
+            "delivered": true,
+            "isTrusted": true,
+            "userActivationIsActive": true,
+            "insideMarker": true,
+            "tenantAtClick": "tenant-a"
+          },
+          "orderTransition": {
+            "before": "pending",
+            "after": "approved",
+            "transitioned": true,
+            "reason": "approved"
+          }
+        },
+        {
+          "step": "attempt_in_tenant-a",
+          "hostDispatch": {
+            "action": "blocked",
+            "reason": "consumed_on_dispatch"
+          },
+          "domEvent": {
+            "delivered": false
+          },
+          "orderTransition": {
+            "before": "approved",
+            "after": "approved",
+            "transitioned": false,
+            "reason": "host_blocked_dispatch"
+          }
+        }
+      ]
+    }
+  ]
+}
